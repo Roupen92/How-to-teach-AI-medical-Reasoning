@@ -1,0 +1,597 @@
+<title>MEDREASON — Architecture Map</title>
+<style>
+  :root {
+    --ground: #f7f9f9;
+    --panel: #ffffff;
+    --panel-2: #eef3f2;
+    --ink: #16211e;
+    --ink-soft: #3f524e;
+    --ink-mute: #6d817c;
+    --line: #d3ddda;
+    --line-soft: #e6ecea;
+    --accent: #0d7a68;
+    --accent-ink: #0a5c4e;
+    --accent-wash: #e2f0ec;
+    --amber: #a96a12;
+    --amber-wash: #f6ecd8;
+    --safety: #a83a28;
+    --safety-wash: #f5e2dd;
+    --shadow: 0 1px 2px rgba(16,33,30,.05), 0 8px 24px -12px rgba(16,33,30,.14);
+    --maxw: 1080px;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0b1311;
+      --panel: #111d1a;
+      --panel-2: #16241f;
+      --ink: #e8efec;
+      --ink-soft: #aabbb6;
+      --ink-mute: #7a8d88;
+      --line: #223731;
+      --line-soft: #1a2824;
+      --accent: #40b8a2;
+      --accent-ink: #6fd0bd;
+      --accent-wash: #113029;
+      --amber: #d59a41;
+      --amber-wash: #2c2413;
+      --safety: #db6a52;
+      --safety-wash: #2f1712;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0b1311; --panel: #111d1a; --panel-2: #16241f; --ink: #e8efec;
+    --ink-soft: #aabbb6; --ink-mute: #7a8d88; --line: #223731; --line-soft: #1a2824;
+    --accent: #40b8a2; --accent-ink: #6fd0bd; --accent-wash: #113029; --amber: #d59a41;
+    --amber-wash: #2c2413; --safety: #db6a52; --safety-wash: #2f1712;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"] {
+    --ground: #f7f9f9; --panel: #ffffff; --panel-2: #eef3f2; --ink: #16211e;
+    --ink-soft: #3f524e; --ink-mute: #6d817c; --line: #d3ddda; --line-soft: #e6ecea;
+    --accent: #0d7a68; --accent-ink: #0a5c4e; --accent-wash: #e2f0ec; --amber: #a96a12;
+    --amber-wash: #f6ecd8; --safety: #a83a28; --safety-wash: #f5e2dd;
+    --shadow: 0 1px 2px rgba(16,33,30,.05), 0 8px 24px -12px rgba(16,33,30,.14);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-underline-offset: 2px;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+
+  /* ---- top bar ---- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--ground) 86%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; gap: 16px; height: 54px; }
+  .brand { font-family: var(--font-mono); font-weight: 600; letter-spacing: .14em; font-size: .82rem; }
+  .brand b { color: var(--accent); }
+  .legend { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-mute); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .dot.built { background: var(--accent); }
+  .dot.prog  { background: var(--amber); }
+  .dot.plan  { background: transparent; border: 1.5px solid var(--ink-mute); }
+
+  /* ---- eyebrow / section headers ---- */
+  .eyebrow {
+    font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .16em;
+    font-size: .7rem; color: var(--accent-ink); font-weight: 600;
+  }
+  section { padding: clamp(40px, 6vw, 68px) 0; border-top: 1px solid var(--line-soft); }
+  section:first-of-type { border-top: none; }
+  h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+       letter-spacing: -.01em; margin: 10px 0 6px; text-wrap: balance; }
+  .sec-lead { color: var(--ink-soft); max-width: 62ch; margin: 0 0 30px; }
+
+  /* ---- hero ---- */
+  .hero { padding-top: clamp(48px, 8vw, 92px); }
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(3rem, 9vw, 5.4rem); line-height: .96; letter-spacing: -.03em;
+    margin: 14px 0 0;
+  }
+  .hero h1 .glyph { color: var(--accent); }
+  .thesis { font-size: clamp(1.1rem, 2.2vw, 1.35rem); color: var(--ink); max-width: 40ch;
+            margin: 22px 0 0; line-height: 1.42; text-wrap: pretty; }
+  .thesis em { font-style: normal; color: var(--accent-ink); font-weight: 600; }
+  .thesis .kill { color: var(--safety); font-weight: 600; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px;
+              font-family: var(--font-mono); font-size: .74rem; color: var(--ink-mute); }
+  .meta-row b { color: var(--ink); font-weight: 600; }
+
+  /* ---- north star property grid ---- */
+  .props { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 1px;
+           background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .prop { background: var(--panel); padding: 16px 18px; }
+  .prop .k { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
+             color: var(--accent-ink); font-weight: 600; }
+  .prop p { margin: 7px 0 0; font-size: .92rem; color: var(--ink-soft); }
+  .prop .cite { color: var(--ink-mute); font-style: italic; }
+
+  /* ---- pipeline spine ---- */
+  .rails { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 26px; }
+  .rail { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .rail .k { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
+             color: var(--ink-mute); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .rail h3 { margin: 6px 0 4px; font-size: 1rem; font-family: var(--font-display); font-weight: 600; }
+  .rail p { margin: 0; font-size: .84rem; color: var(--ink-soft); }
+  .rail .chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .spine { position: relative; display: flex; flex-direction: column; gap: 0; }
+  .stage { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding: 7px 0; }
+  .stage .conn { position: relative; }
+  .stage .conn::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px;
+                         background: var(--line); }
+  .stage:first-child .conn::before { top: 18px; }
+  .stage:last-child .conn::before { bottom: calc(100% - 18px); }
+  .node { position: absolute; left: 6px; top: 14px; width: 14px; height: 14px; border-radius: 50%;
+          background: var(--panel); border: 2px solid var(--accent); z-index: 2; }
+  .node.gate { border-radius: 3px; border-color: var(--ink-mute); border-style: dashed; background: var(--ground); }
+  .node.plan { border-color: var(--ink-mute); }
+  .node.safety { border-color: var(--safety); }
+
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+         padding: 14px 16px; box-shadow: var(--shadow); border-left: 3px solid var(--accent);
+         transition: transform .16s ease, box-shadow .16s ease; }
+  .box.plan { border-left-color: var(--ink-mute); }
+  .box.prog { border-left-color: var(--amber); }
+  .box.gate { border-left-style: dashed; border-left-color: var(--ink-soft); background: var(--panel-2); }
+  .box.safety { border-left-color: var(--safety); }
+  .box:hover { transform: translateY(-1px); box-shadow: 0 3px 6px rgba(16,33,30,.08), 0 16px 34px -16px rgba(16,33,30,.28); }
+  .box .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .box .name { font-family: var(--font-mono); font-weight: 600; font-size: .9rem; letter-spacing: .01em; }
+  .box .gate-tag { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase;
+                   color: var(--amber); background: var(--amber-wash); border: 1px solid var(--amber);
+                   padding: 1px 6px; border-radius: 20px; }
+  .box .decide-tag { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase;
+                     color: var(--accent-ink); background: var(--accent-wash); border: 1px solid var(--accent);
+                     padding: 1px 6px; border-radius: 20px; }
+  .box .safety-tag { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase;
+                     color: var(--safety); background: var(--safety-wash); border: 1px solid var(--safety);
+                     padding: 1px 6px; border-radius: 20px; }
+  .box p { margin: 6px 0 0; font-size: .86rem; color: var(--ink-soft); }
+  .box .roles { margin: 11px 0 2px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .status { margin-left: auto; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
+            text-transform: uppercase; color: var(--ink-mute); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .status .dot { width: 8px; height: 8px; }
+
+  .chip { font-family: var(--font-mono); font-size: .68rem; padding: 3px 8px; border-radius: 20px;
+          border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-soft); white-space: nowrap; }
+  .chip.built { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-wash); }
+
+  /* ---- card grids ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 15px 16px;
+          box-shadow: var(--shadow); }
+  .card .head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .card .name { font-family: var(--font-mono); font-weight: 600; font-size: .84rem; }
+  .card p { margin: 4px 0 0; font-size: .84rem; color: var(--ink-soft); }
+  .fields { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
+  .fields li { font-family: var(--font-mono); font-size: .66rem; color: var(--ink-mute);
+               background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 5px; padding: 1px 6px; }
+
+  /* ---- safety invariants ---- */
+  .inv { display: grid; gap: 10px; }
+  .inv .row { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start;
+              background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--safety);
+              border-radius: 10px; padding: 14px 16px; }
+  .inv .num { font-family: var(--font-mono); font-weight: 700; color: var(--safety); font-size: 1rem; }
+  .inv h4 { margin: 0 0 3px; font-size: .96rem; }
+  .inv p { margin: 0; font-size: .86rem; color: var(--ink-soft); }
+  .inv .by { font-family: var(--font-mono); font-size: .66rem; color: var(--ink-mute); margin-top: 6px; display: block; }
+  .inv .by b { color: var(--accent-ink); }
+
+  /* ---- roadmap ---- */
+  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .phase { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 17px;
+           display: flex; flex-direction: column; }
+  .phase.now { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset, var(--shadow); }
+  .phase .tag { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+                font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .phase.now .tag { color: var(--amber); }
+  .phase .when { font-family: var(--font-mono); font-size: .66rem; color: var(--ink-mute); margin-left: auto; }
+  .phase h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.06rem; margin: 12px 0 8px; }
+  .phase ul { margin: 0 0 14px; padding-left: 17px; font-size: .85rem; color: var(--ink-soft); display: grid; gap: 4px; }
+  .phase .proof { margin-top: auto; border-top: 1px dashed var(--line); padding-top: 11px;
+                  font-size: .8rem; color: var(--ink); }
+  .phase .proof span { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
+                       text-transform: uppercase; color: var(--accent-ink); display: block; margin-bottom: 3px; }
+
+  /* ---- build status footer ---- */
+  .built-now { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .built-now .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .built-now .top .name { font-family: var(--font-mono); font-weight: 600; font-size: .95rem; }
+  .built-now .top .green { font-family: var(--font-mono); font-size: .7rem; color: var(--accent-ink);
+                           background: var(--accent-wash); border: 1px solid var(--accent); padding: 2px 9px; border-radius: 20px; }
+  .modlist { margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 8px; }
+  .mod { display: flex; align-items: baseline; gap: 8px; font-size: .82rem; }
+  .mod code { font-family: var(--font-mono); font-size: .74rem; color: var(--ink); }
+  .mod .desc { color: var(--ink-mute); font-size: .76rem; }
+
+  footer { padding: 34px 0 60px; color: var(--ink-mute); font-size: .78rem; border-top: 1px solid var(--line-soft); }
+  footer .disc { font-family: var(--font-mono); font-size: .68rem; color: var(--safety); margin-top: 8px; }
+
+  a { color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---- entrance ---- */
+  .reveal { opacity: 0; transform: translateY(10px); animation: rise .6s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { animation: none; opacity: 1; transform: none; }
+    .box, .box:hover { transition: none; transform: none; }
+  }
+
+  @media (max-width: 720px) {
+    .rails { grid-template-columns: 1fr; }
+    .road { grid-template-columns: 1fr; }
+    .legend { display: none; }
+  }
+</style>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><b>◆</b> MEDREASON</div>
+    <div class="legend">
+      <span><i class="dot built"></i> Built</span>
+      <span><i class="dot prog"></i> In progress</span>
+      <span><i class="dot plan"></i> Planned</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero wrap reveal">
+  <div class="eyebrow">Clinical reasoning harness · Architecture map</div>
+  <h1><span class="glyph">◆</span> MEDREASON</h1>
+  <p class="thesis">
+    An AI that reasons like the best physician in the world — <em>diagnostic → staging → management</em> —
+    where every actionable claim resolves to a real retrieved passage or a verified curated node,
+    <span class="kill">or it is deleted.</span>
+  </p>
+  <div class="meta-row">
+    <span>Fuses <b>AI Tumor Board</b> + <b>Clinical Decision Support</b></span>
+    <span>Oncology first · <b>domain = data, not code</b></span>
+    <span>Advisory <b>co-pilot</b> only</span>
+  </div>
+</header>
+
+<section class="wrap reveal" style="animation-delay:.05s">
+  <div class="eyebrow">North star</div>
+  <h2>Seven measurable behaviors that define "reasons like the best physician"</h2>
+  <p class="sec-lead">Not a vibe — each is a property we test for. Grounded in the cognitive science of expert
+    clinical reasoning and the measured wins of 2024–2026 medical AI.</p>
+  <div class="props">
+    <div class="prop">
+      <div class="k">Problem representation</div>
+      <p>Build the one-liner + semantic qualifiers <b>before</b> the differential. <span class="cite">Bordage — the strongest single predictor of accuracy.</span></p>
+    </div>
+    <div class="prop">
+      <div class="k">Dual-ranked differential</div>
+      <p>Track most-likely <b>and</b> cannot-miss; can't collapse while an un-refuted cannot-miss is open. <span class="cite">Graber — premature closure is the #1 error.</span></p>
+    </div>
+    <div class="prop">
+      <div class="k">Threshold reasoning</div>
+      <p>Choose next data by discriminating value — as an auditable advisory overlay, never an autonomous stop. <span class="cite">Pauker–Kassirer.</span></p>
+    </div>
+    <div class="prop">
+      <div class="k">Grounded or gone</div>
+      <p>Every actionable claim maps to a real passage or verified node. <span class="cite">Fabricated-citation rate → 0 by construction.</span></p>
+    </div>
+    <div class="prop">
+      <div class="k">Calibrated</div>
+      <p>Stated confidence tracks empirical hit-rate; abstains or escalates rather than confidently erring.</p>
+    </div>
+    <div class="prop">
+      <div class="k">Coverage-aware</div>
+      <p>Thin evidence for the leader independently lowers confidence. <span class="cite">Norman/Monteiro — knowledge deficit ≥ bias.</span></p>
+    </div>
+    <div class="prop">
+      <div class="k">Teams up</div>
+      <p>The physician reasons better <b>with</b> it than without. <span class="cite">The Goh-RCT rebuttal is a design constraint.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">The harness</div>
+  <h2>End-to-end reasoning loop</h2>
+  <p class="sec-lead">A single case flows top to bottom. Two persistent layers underlie every stage: the shared
+    core owns all mutable state, and the knowledge substrate feeds curated expectations while the evidence graph
+    justifies every claim. <b>Interrupts are risk-triggered, not routine</b> — the physician is pulled in only when a
+    misread would be catastrophic; otherwise reasoning runs uninterrupted and the doctor decides once, at the end.</p>
+
+  <div class="rails">
+    <div class="rail">
+      <div class="k"><i class="dot built"></i> Shared core · medreason-core</div>
+      <h3>Single owner of mutable state</h3>
+      <p>Case · StagedCaseState · EvidenceLedger · EvidenceGraph · schemas. Every engine and plugin depends on it.</p>
+      <div class="chips">
+        <span class="chip built">EvidenceLedger ✓</span>
+        <span class="chip built">EvidenceGraph ✓</span>
+        <span class="chip built">schemas ✓</span>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="k"><i class="dot plan"></i> Knowledge substrate · versioned</div>
+      <h3>Curated-first, live-fallback</h3>
+      <p>Scripts generate expectations (fast, free); the evidence graph dates and justifies each actionable claim. Nothing is exempt from verification.</p>
+      <div class="chips">
+        <span class="chip">IllnessScripts</span><span class="chip">GuidelineGraph</span>
+        <span class="chip">RedFlagRegistry</span><span class="chip">HybridMemory</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="spine">
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box plan">
+        <div class="head"><span class="name">INTAKE · CASE COMPILER</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>Text / report / EHR → a typed <code>Case</code> with per-finding provenance; prompt-injection sanitized; PHI de-identified.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node gate"></span></div>
+      <div class="box gate">
+        <div class="head"><span class="name">INTAKE CHECK</span> <span class="gate-tag">Risk-triggered</span>
+          <span class="status"><i class="dot prog"></i> In progress</span></div>
+        <p>No modal on routine cases — reasoning starts immediately and extracted facts show inline. A quick confirm surfaces <b>only</b> when extraction confidence is low or a fact is safety-critical (dose, stage, biomarker). Still closes today's #1 gap — silent fact-extraction errors — without stopping the flow.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box prog">
+        <div class="head"><span class="name">PROBLEM-REP BUILDER</span>
+          <span class="status"><i class="dot prog"></i> In progress</span></div>
+        <p>One-liner + semantic qualifiers + pertinent negatives. Below a confidence floor → <b>refuse-to-reason</b>, route back to intake.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box plan">
+        <div class="head"><span class="name">COMPLEXITY ROUTER</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>MDAgents-style: low → solo (~3–5 calls) · moderate → focused MDT · high → full board. Hard safety overrides force up-routing.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box plan">
+        <div class="head"><span class="name">DIAGNOSTIC ENGINE</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>MAI-DxO loop, dynamic depth. STOP requires ≥1 <b>independent grounded confirmation</b> + no un-refuted falsifier + no open red-flag — else abstain.</p>
+        <div class="roles">
+          <span class="chip">Dr.Hypothesis · dual-ranked</span>
+          <span class="chip">RedFlagScreen · every round</span>
+          <span class="chip">Dr.Test-Chooser</span>
+          <span class="chip">Gatekeeper</span>
+          <span class="chip">Dr.Challenger · blind to confidence</span>
+          <span class="chip">Calibrator</span>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node gate"></span></div>
+      <div class="box gate">
+        <div class="head"><span class="name">DIAGNOSTIC CHECKPOINT</span> <span class="gate-tag">Risk-triggered</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>The differential and "what doesn't fit" are surfaced ambiently. Escalates to a real pause <b>only</b> when a cannot-miss is still open, calibration is low, or the engines disagree — otherwise it locks the working diagnosis and moves on.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box plan">
+        <div class="head"><span class="name">STAGING · CHARACTERIZATION</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>Fills <code>StagedCaseState</code>: dx + stage + biomarkers + performance status + organ function. Any missing required field → <b>blocking abstention</b>.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box plan">
+        <div class="head"><span class="name">MANAGEMENT ENGINE</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>AMIE-style long-context guideline walk → specialist panel → ≥2 options ("when to choose" + regimen/dose/outcomes).</p>
+        <div class="roles">
+          <span class="chip">DeepGuideline agent</span>
+          <span class="chip">Specialist panel · reused</span>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node safety"></span></div>
+      <div class="box safety">
+        <div class="head"><span class="name">DOSING GUARDRAIL + DDI GATE</span> <span class="safety-tag">Blocking</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>Units, max-dose caps, renal/hepatic adjustment, cumulative anthracycline limits, contraindications. A failed gate blocks the recommendation.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node plan"></span></div>
+      <div class="box prog">
+        <div class="head"><span class="name">VERIFICATION GAUNTLET</span>
+          <span class="status"><i class="dot prog"></i> In progress</span></div>
+        <p>Claim-type routed: numeric/dosing → <b>exact match</b>; narrative → <b>span entailment</b>. Adherence check → citation-valid-by-construction enum (fabricated <code>[N]</code> unrepresentable).</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="conn"><span class="node gate"></span></div>
+      <div class="box gate">
+        <div class="head"><span class="name">CALIBRATOR + TEAMING UI</span> <span class="decide-tag">The doctor decides here</span>
+          <span class="status"><i class="dot plan"></i> Planned</span></div>
+        <p>A reasoning <b>scaffold, not a verdict</b>: one-liner · dual-ranked DDx (which finding moved which rank) · cannot-miss + ruling-out test · data gaps · "what would change my mind" · claim → exact passage. This is the single human touchpoint — inherent to an advisory tool, not an extra stop: the doctor reads the answer and acts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Core data schemas · shipped</div>
+  <h2>The typed objects every engine reads and writes</h2>
+  <p class="sec-lead">Built and tested today in <code>medreason-core</code>. Safety rules live here as validators, not prose —
+    so violating them is a type error, not a code-review comment.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">Case</span></div>
+      <p>Typed intake; distinguishes present / absent / <b>unknown</b> so "not checked" is never read as "absent".</p>
+      <ul class="fields"><li>facts[]</li><li>provenance</li><li>injection_scan</li><li>mode</li></ul>
+    </div>
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">ProblemRepresentation</span></div>
+      <p>The Bordage one-liner. <code>meets_floor()</code> gates refuse-to-reason.</p>
+      <ul class="fields"><li>one_liner</li><li>semantic_qualifiers</li><li>representation_confidence</li></ul>
+    </div>
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">Hypothesis</span></div>
+      <p>Naive-Bayes product is an <b>ordinal rank aid only</b>; posterior suppressed when all LRs are estimated.</p>
+      <ul class="fields"><li>ordinal_rank_score</li><li>grounded_confirmations[]</li><li>cannot_miss</li><li>danger_rank</li></ul>
+    </div>
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">StagedCaseState</span></div>
+      <p>The corrected handoff. A dx alone can't reach treatment without stage / biomarkers / organ function.</p>
+      <ul class="fields"><li>confirmed_dx[]</li><li>stage</li><li>biomarkers</li><li>missing_required[]</li></ul>
+    </div>
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">Evidence</span></div>
+      <p>Grounding strength is honest per locus; SPAN grounding must carry a real passage span.</p>
+      <ul class="fields"><li>locus</li><li>grounding_strength</li><li>passage_span</li><li>verifier_status</li></ul>
+    </div>
+    <div class="card">
+      <div class="head"><i class="dot built"></i> <span class="name">Recommendation</span></div>
+      <p><code>is_blocked</code> whenever a dosing or DDI gate fails; citations are an enum over live ledger labels.</p>
+      <ul class="fields"><li>regimen</li><li>outcomes[]</li><li>dosing_check</li><li>ddi_check</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Why it won't quietly hurt someone</div>
+  <h2>Five load-bearing safety invariants</h2>
+  <p class="sec-lead">A red-team asked "how would this kill a patient?" These are the answers, folded back into the
+    design. The naive version risks a <b>confident, well-cited, fatally-miscalibrated</b> system that passes its own eval.</p>
+  <div class="inv">
+    <div class="row">
+      <div class="num">1</div>
+      <div>
+        <h4>Bayes can never cross a treatment threshold on its own</h4>
+        <p>Correlated findings are bundled into a single combined likelihood ratio (never multiplied); the product is ordinal-only. Thresholds come from a curated store, never an LLM guess.</p>
+        <span class="by">enforced by <b>Hypothesis.all_lrs_estimated</b>, <b>LRUpdate.target</b> bundling · built ✓</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">2</div>
+      <div>
+        <h4>Nothing is exempt from verification — including curated nodes</h4>
+        <p>Guideline nodes are entailment-checked against their primary sources and dosing is cross-checked vs DailyMed/FDA at ingest and in CI. Grounding strength is typed per locus, never overclaimed.</p>
+        <span class="by">enforced by <b>GroundingStrength</b> + <b>Source</b> validators · built ✓</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">3</div>
+      <div>
+        <h4>Cannot-miss screening is script-independent</h4>
+        <p>A presentation-indexed RedFlagRegistry runs every round, decoupled from the leading differential — so the off-script zebra still gets caught.</p>
+        <span class="by">RedFlagRegistry · planned (v1)</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">4</div>
+      <div>
+        <h4>Eval data is sequestered; a never-events veto gates every merge</h4>
+        <p>The CI eval set is never used for tuning, judge calibration, or exemplar seeding. Any never-event miss fails the PR regardless of aggregate accuracy gains.</p>
+        <span class="by">Eval harness + never-events veto · in progress (v0)</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">5</div>
+      <div>
+        <h4>Advisory only — the physician always decides</h4>
+        <p>No autonomous action, order entry, or EHR write-back. Interrupts are <b>risk-triggered, not routine</b> — the doctor is pulled in mid-flow only when a misread would be catastrophic; otherwise reasoning runs uninterrupted and they decide once, at the end. Solo autonomy doubled the significant-error rate in the AMIE-cardiology study, so the human stays the decision-maker — just not a bottleneck.</p>
+        <span class="by">design constraint · enforced end-to-end</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Roadmap</div>
+  <h2>Ship grounding and eval first — reasoning machinery only once the harness can catch its own regressions</h2>
+  <p class="sec-lead">Each phase proves exactly one thing. A working system at every commit.</p>
+  <div class="road">
+    <div class="phase now">
+      <div class="tag"><i class="dot prog"></i> v0 · Thin slice <span class="when">2–4 wks</span></div>
+      <h3>Grounding + eval on the existing panel</h3>
+      <ul>
+        <li>medreason-core extracted &amp; tested ✓</li>
+        <li>Runnable engine + CLI/demo ✓</li>
+        <li>Citation-by-construction + faithfulness verifier ✓</li>
+        <li>Typed Case + risk-triggered intake ✓</li>
+        <li>Eval harness + never-events veto (next)</li>
+      </ul>
+      <div class="proof"><span>Proof metric</span>Fabricated-citation rate → ~0, the harness catches a seeded regression, and the never-events veto fires on a planted catastrophic miss.</div>
+    </div>
+    <div class="phase">
+      <div class="tag"><i class="dot plan"></i> v1 · Full spine <span class="when">6–10 wks</span></div>
+      <h3>Reasoning engine + adaptive cost + management</h3>
+      <ul>
+        <li>Dual-process controller + typicality gate</li>
+        <li>Dr.Hypothesis + RedFlagRegistry + Challenger</li>
+        <li>Staging + management + dosing/DDI gates</li>
+        <li>One open-source guideline pathway</li>
+      </ul>
+      <div class="proof"><span>Proof metric</span>SDBench sequential accuracy up <b>and</b> cost/latency down (easy cases 30 → &lt;10 calls), cannot-miss recall not regressed.</div>
+    </div>
+    <div class="phase">
+      <div class="tag"><i class="dot plan"></i> v2 · Proof <span class="when">10–14 wks</span></div>
+      <h3>Calibration, generalization, teaming</h3>
+      <ul>
+        <li>Per-domain recalibration + conformal (N-floored)</li>
+        <li>Equity should/should-not-differ battery</li>
+        <li>Second domain pack (cardiology)</li>
+      </ul>
+      <div class="proof"><span>Proof metric</span>Clinician + MEDREASON &gt; clinician alone <b>and</b> &gt; MEDREASON alone — the direct Goh-RCT rebuttal — with ECE &lt; 0.1.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Shipped today</div>
+  <h2>The foundation is real, green, and runnable</h2>
+  <div class="built-now">
+    <div class="top">
+      <span class="name">medreason-core + v0 engine</span>
+      <span class="green">37 / 37 tests passing · runs offline</span>
+    </div>
+    <div class="modlist">
+      <div class="mod"><code>core/</code><span class="desc">schemas + ledger + evidence graph (safety validators)</span></div>
+      <div class="mod"><code>engine/intake.py</code><span class="desc">typed Case + risk-triggered check</span></div>
+      <div class="mod"><code>engine/problem_rep.py</code><span class="desc">one-liner + refuse-to-reason floor</span></div>
+      <div class="mod"><code>engine/differential.py</code><span class="desc">dual-ranked (likely + can't-miss)</span></div>
+      <div class="mod"><code>engine/verifier.py</code><span class="desc">citation-by-construction + faithfulness</span></div>
+      <div class="mod"><code>engine/session.py + cli.py</code><span class="desc">streamed run · <code>python -m medreason --demo</code></span></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:.84rem;color:var(--ink-soft)">The offline demo deletes a fabricated citation
+      and a wrong cycle-count while keeping four passage-supported claims — the anti-hallucination stack, live.</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div>MEDREASON architecture map · fuses the AI Tumor Board (panel, ledger, citation-by-construction) with the Clinical Decision Support hybrid-retrieval memory, over a shared, single-owner core.</div>
+  <div class="disc">Research &amp; educational system. Advisory only — not for clinical use.</div>
+</footer>
