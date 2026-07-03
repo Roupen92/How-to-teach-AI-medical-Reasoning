@@ -52,21 +52,40 @@ deliberately drafts two bad statements (one citing a source that doesn't exist, 
 cycle count) so you can watch the engine **delete** them while keeping the four a cited passage
 actually supports.
 
+### Evaluation + safety gate
+
+```bash
+python -m medreason.eval           # scorecard over the eval set
+python -m medreason.eval --gate    # CI mode: exits non-zero on any failure
+```
+
+The gate is deterministic and offline. It runs a **product** case that must pass cleanly and two
+**veto probes** that plant a catastrophic miss and must be caught: a *perfectly grounded but
+contraindicated* doxorubicin dose (grounded ≠ safe), and a chemo-patient fever whose differential
+omits febrile neutropenia (a cannot-miss). It fails the build on any never-event, any fabricated
+citation leaking into the output, or any regression vs the golden baseline. Wired into CI
+([.github/workflows/ci.yml](.github/workflows/ci.yml)) so no merge can regress safety.
+
 ### Live mode (real LLM + PubMed)
 
 ```bash
-export OPENAI_API_KEY=...        # or GEMINI_API_KEY (Gemini via OpenAI-compat)
+export ANTHROPIC_API_KEY=...      # preferred; or OPENAI_API_KEY / GEMINI_API_KEY
 pip install -e ".[live]"
 python -m medreason "72yo man with 6 weeks of painless cervical lymphadenopathy, night sweats..."
 # or:  python -m medreason --file case.txt   |   echo "case..." | python -m medreason -
 ```
 
+**Model under the hood.** Provider-agnostic. Default is Claude **`claude-sonnet-5`** (strong + fast);
+set `MEDREASON_MODEL=claude-opus-4-8` for the heaviest reasoning, or `MEDREASON_PROVIDER=openai|gemini`
+to switch vendors. `--demo` uses no model at all (deterministic mock).
+
 ## Status
 
-- **Built & tested (green):** `medreason-core` (schemas, ledger, evidence graph) + the v0 engine
-  (intake + risk-trigger, problem representation w/ refuse-to-reason floor, dual-ranked differential,
-  citation-by-construction + claim-type-routed faithfulness verifier) + a runnable CLI/demo.
-- **Next (v0 → v1):** LLM entailment + numeric extractor behind the verifier interface; the eval
-  harness with the never-events veto and a sequestered partition; the versioned guideline substrate.
+- **Built & tested (green, 46 tests):** `medreason-core` (schemas, ledger, evidence graph) + the v0
+  engine (intake + risk-trigger, problem representation w/ refuse-to-reason floor, dual-ranked
+  differential, citation-by-construction + claim-type-routed faithfulness verifier) + the eval harness
+  with the never-events harm veto + a runnable CLI/demo, all provider-agnostic (Claude default).
+- **Next (v0 → v1):** LLM entailment + numeric extractor behind the verifier interface; a sequestered
+  eval partition + physician-rubric judge; the versioned guideline substrate + illness scripts.
 
 Research & educational system. Advisory only — **not for clinical use.**

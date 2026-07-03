@@ -76,15 +76,34 @@ class LiveLLMClient:
     def __init__(self, provider: str | None = None, model: str | None = None) -> None:
         provider = (provider or os.getenv("MEDREASON_PROVIDER") or "").lower()
         if not provider:
-            if os.getenv("OPENAI_API_KEY"):
+            # Claude is the preferred reasoning substrate; fall back to OpenAI/Gemini if that's what's set.
+            if os.getenv("ANTHROPIC_API_KEY"):
+                provider = "anthropic"
+            elif os.getenv("OPENAI_API_KEY"):
                 provider = "openai"
             elif os.getenv("GEMINI_API_KEY"):
                 provider = "gemini"
             else:
                 raise LLMUnavailable(
-                    "No LLM provider configured. Set OPENAI_API_KEY or GEMINI_API_KEY "
-                    "(or run with --demo for the offline mock)."
+                    "No LLM provider configured. Set ANTHROPIC_API_KEY (recommended), OPENAI_API_KEY, "
+                    "or GEMINI_API_KEY (or run with --demo for the offline mock)."
                 )
+        self._provider = provider
+
+        if provider == "anthropic":
+            try:
+                from anthropic import Anthropic  # lazy: demo/tests don't need this installed
+            except ImportError as exc:  # pragma: no cover - environment dependent
+                raise LLMUnavailable("The 'anthropic' package is not installed. `pip install anthropic` or use --demo.") from exc
+            key = os.getenv("ANTHROPIC_API_KEY")
+            if not key:
+                raise LLMUnavailable("MEDREASON_PROVIDER=anthropic but ANTHROPIC_API_KEY is unset.")
+            self._client = Anthropic(api_key=key)
+            # Sonnet 5 is a strong, fast default; switch to claude-opus-4-8 via MEDREASON_MODEL for
+            # the hardest reasoning (differential hypothesis tracking, challenger, calibration).
+            self._model = model or os.getenv("MEDREASON_MODEL") or "claude-sonnet-5"
+            return
+
         try:
             from openai import OpenAI  # lazy: demo/tests don't need this installed
         except ImportError as exc:  # pragma: no cover - environment dependent
@@ -103,14 +122,21 @@ class LiveLLMClient:
             self._client = OpenAI(api_key=key)
             self._model = model or os.getenv("MEDREASON_MODEL") or "gpt-4o-mini"
         else:
-            raise LLMUnavailable(f"Unknown provider {provider!r} (expected 'openai' or 'gemini').")
-        self._provider = provider
+            raise LLMUnavailable(f"Unknown provider {provider!r} (expected 'anthropic', 'openai', or 'gemini').")
 
     @property
     def name(self) -> str:
         return f"{self._provider}:{self._model}"
 
     def _chat(self, system: str, prompt: str) -> str:
+        if self._provider == "anthropic":
+            resp = self._client.messages.create(
+                model=self._model,
+                max_tokens=4096,
+                system=system,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            return "".join(getattr(b, "text", "") for b in resp.content).strip()
         resp = self._client.chat.completions.create(
             model=self._model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],

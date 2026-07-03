@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 live = [
+    "anthropic>=0.40",
     "openai>=1.50",
 ]
 dev = [

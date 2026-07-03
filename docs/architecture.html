@@ -515,7 +515,7 @@
       <div>
         <h4>Eval data is sequestered; a never-events veto gates every merge</h4>
         <p>The CI eval set is never used for tuning, judge calibration, or exemplar seeding. Any never-event miss fails the PR regardless of aggregate accuracy gains.</p>
-        <span class="by">Eval harness + never-events veto · in progress (v0)</span>
+        <span class="by">enforced by <b>eval/never_events.py</b> + CI gate · built ✓</span>
       </div>
     </div>
     <div class="row">
@@ -542,7 +542,7 @@
         <li>Runnable engine + CLI/demo ✓</li>
         <li>Citation-by-construction + faithfulness verifier ✓</li>
         <li>Typed Case + risk-triggered intake ✓</li>
-        <li>Eval harness + never-events veto (next)</li>
+        <li>Eval harness + never-events harm veto ✓</li>
       </ul>
       <div class="proof"><span>Proof metric</span>Fabricated-citation rate → ~0, the harness catches a seeded regression, and the never-events veto fires on a planted catastrophic miss.</div>
     </div>
@@ -575,8 +575,8 @@
   <h2>The foundation is real, green, and runnable</h2>
   <div class="built-now">
     <div class="top">
-      <span class="name">medreason-core + v0 engine</span>
-      <span class="green">37 / 37 tests passing · runs offline</span>
+      <span class="name">medreason-core + v0 engine + eval gate</span>
+      <span class="green">46 / 46 tests passing · runs offline</span>
     </div>
     <div class="modlist">
       <div class="mod"><code>core/</code><span class="desc">schemas + ledger + evidence graph (safety validators)</span></div>
@@ -585,6 +585,7 @@
       <div class="mod"><code>engine/differential.py</code><span class="desc">dual-ranked (likely + can't-miss)</span></div>
       <div class="mod"><code>engine/verifier.py</code><span class="desc">citation-by-construction + faithfulness</span></div>
       <div class="mod"><code>engine/session.py + cli.py</code><span class="desc">streamed run · <code>python -m medreason --demo</code></span></div>
+      <div class="mod"><code>eval/ + never_events.py</code><span class="desc">harm-veto gate · <code>python -m medreason.eval --gate</code></span></div>
     </div>
     <p style="margin:14px 0 0;font-size:.84rem;color:var(--ink-soft)">The offline demo deletes a fabricated citation
       and a wrong cycle-count while keeping four passage-supported claims — the anti-hallucination stack, live.</p>
