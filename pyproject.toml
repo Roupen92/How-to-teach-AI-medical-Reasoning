@@ -8,7 +8,7 @@ version = "0.0.1"
 description = "MEDREASON — a grounding-constrained AI medical reasoning harness (diagnostic -> staging -> management)."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = { text = "MIT" }
 authors = [{ name = "Roupen Odabashian" }]
 dependencies = [
     "pydantic>=2.6",
